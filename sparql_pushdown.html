@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="./" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Live SPARQL: how a rule body becomes a query &#8212; NeuroLang 0.1a26.dev2+g4c79aad16 documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=d75fae25" />
+    <link rel="stylesheet" type="text/css" href="_static/sg_gallery.css?v=c83e6b79" />
+    <link rel="stylesheet" type="text/css" href="_static/sg_gallery-binder.css?v=f4aeca0c" />
+    <link rel="stylesheet" type="text/css" href="_static/sg_gallery-dataframe.css?v=2082cf3c" />
+    <link rel="stylesheet" type="text/css" href="_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="_static/neurolang.css?v=2f92f2b1" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
+
+    <script src="_static/documentation_options.js?v=ee3f19e3"></script>
+    <script src="_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="_static/sg-tags.js?v=d80f6fa4"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'sparql_pushdown';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="icon" href="_static/favicon.svg"/>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Calibrating the similarity gate of similar_study" href="similarity_calibration.html" />
+    <link rel="prev" title="Inclusion–exclusion with an incomplete containment test" href="inclusion_exclusion.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.1a26" />
+  
+    
+    <script src="_static/searchtools.js"></script>
+    <script src="_static/language_data.js"></script>
+    <script src="searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="_static/neurolang-lockup.svg" class="logo__image only-light" alt="NeuroLang"/>
+    <img src="_static/neurolang-lockup-dark.svg" class="logo__image only-dark pst-js-only" alt="NeuroLang"/>
+  
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="users.html">
+    Using NeuroLang
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="developers.html">
+    Developing NeuroLang
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="api.html">
+    API Reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="changelog.html">
+    Changelog
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/NeuroLang/NeuroLang" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+    </div>
+  
+
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="users.html">
+    Using NeuroLang
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="developers.html">
+    Developing NeuroLang
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="api.html">
+    API Reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="changelog.html">
+    Changelog
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/NeuroLang/NeuroLang" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="Section Navigation">
+  <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
+  <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="contributing.html">Contributing to NeuroLang</a></li>
+<li class="toctree-l1"><a class="reference internal" href="architecture.html">Architecture</a></li>
+<li class="toctree-l1"><a class="reference internal" href="expression_system.html">The Expression System and its Walkers</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Internals</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="probabilistic_lifting.html">Lifted probabilistic inference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="inclusion_exclusion.html">Inclusion–exclusion with an incomplete containment test</a></li>
+<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">Live SPARQL: how a rule body becomes a query</a></li>
+<li class="toctree-l1"><a class="reference internal" href="similarity_calibration.html">Calibrating the similarity gate of <code class="docutils literal notranslate"><span class="pre">similar_study</span></code></a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Operating</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="repl_server.html">Serving the REPL</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Project</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="authors.html">People</a></li>
+
+</ul>
+</div>
+</nav></div>
+        <div class="sidebar-primary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#where-it-sits">Where it sits</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-translation">The translation</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#exactness">Exactness</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#transitive-closures">Transitive closures</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#worked-examples">Worked examples</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#templates">Templates</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#configuration">Configuration</a></li>
+</ul>
+  </nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="developers.html" class="nav-link">Developing NeuroLang</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Live SPARQL: how a rule body becomes a query</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="live-sparql-how-a-rule-body-becomes-a-query">
+<span id="sparql-pushdown"></span><h1>Live SPARQL: how a rule body becomes a query<a class="headerlink" href="#live-sparql-how-a-rule-body-becomes-a-query" title="Link to this heading">#</a></h1>
+<p>A <em>live</em> ontology (see <a class="reference internal" href="engine_configuration.html#ontologies-from-an-endpoint"><span class="std std-ref">Ontologies from a SPARQL endpoint</span></a>) makes each class
+and property of a SPARQL endpoint a relation that is read when a query asks
+it.  This page describes how the plan of a rule body over such relations is
+translated to SPARQL.  Its answers are those NeuroLang gives when it reads
+every relation atom by atom and joins them itself; only the work moves.</p>
+<section id="where-it-sits">
+<h2>Where it sits<a class="headerlink" href="#where-it-sits" title="Link to this heading">#</a></h2>
+<ol class="arabic simple">
+<li><p>The chase translates the body of a rule into a relational algebra plan,
+as for any other relation (<code class="docutils literal notranslate"><span class="pre">translate_conjunction_to_named_ra</span></code>).  A
+rule with <code class="docutils literal notranslate"><span class="pre">count(x)</span></code> in its head also has the plan wrapped in a
+<code class="docutils literal notranslate"><span class="pre">GroupByAggregation</span></code> (<code class="docutils literal notranslate"><span class="pre">aggregation_plan</span></code>, <code class="docutils literal notranslate"><span class="pre">nl_core.datalog.aggregation</span></code>).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">PushToSources</span></code> (<code class="docutils literal notranslate"><span class="pre">nl_core.datalog.chase.relational_algebra</span></code>) walks
+the plan.  For the operands of a join it takes the groups of live
+relations of <em>one</em> endpoint (same address and limits) that share columns;
+a cross product is never one group.  A <code class="docutils literal notranslate"><span class="pre">Difference</span></code> or a
+<code class="docutils literal notranslate"><span class="pre">GroupByAggregation</span></code> is offered whole first.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">LiveSet.rows_of_plan</span></code> (<code class="docutils literal notranslate"><span class="pre">utils/sparql_endpoint.py</span></code>) has the
+<code class="docutils literal notranslate"><span class="pre">SparqlPattern</span></code> walker (<code class="docutils literal notranslate"><span class="pre">utils/sparql_pushdown.py</span></code>) translate the
+subtree to a <code class="docutils literal notranslate"><span class="pre">Pattern</span></code>, and <code class="docutils literal notranslate"><span class="pre">fetch_pattern</span></code> sends it as one
+<code class="docutils literal notranslate"><span class="pre">SELECT</span> <span class="pre">DISTINCT</span></code> (or one <code class="docutils literal notranslate"><span class="pre">GROUP</span> <span class="pre">BY</span></code> query).</p></li>
+<li><p>The rows are a constant relation that replaces the subtree in the plan;
+the rest of the plan runs in NeuroLang.  Rows are cached for the query.</p></li>
+</ol>
+<p>If the walker raises <code class="docutils literal notranslate"><span class="pre">NotPushed</span></code> (the reason is logged: <em>not asked in one
+query (…)</em>), the part is not asked as a whole and its atoms are asked one
+by one, by <code class="docutils literal notranslate"><span class="pre">LiveSet.rows</span></code>, with their constants in <code class="docutils literal notranslate"><span class="pre">VALUES</span></code>.  The same
+happens if the endpoint refuses the query (an HTTP status of <code class="docutils literal notranslate"><span class="pre">refused_statuses</span></code>: 400, 413,
+414, 422, and 500, with which Virtuoso and Blazegraph reject a heavy query), answers more than
+<code class="docutils literal notranslate"><span class="pre">max_rows</span></code> rows, or answers a column of values of different types; the log then says
+<em>the join falls back to its atoms</em>.  A timeout, a dropped connection, a rate limit (429, 503) or another
+failure of the endpoint does not: it is the error of the query, for asking the atoms
+would spend the time of the endpoint again.  An atom alone is not a plan: it is
+asked with its constants unless it has a text condition, a negation or an
+aggregation.</p>
+</section>
+<section id="the-translation">
+<h2>The translation<a class="headerlink" href="#the-translation" title="Link to this heading">#</a></h2>
+<p>A live relation is a triple pattern: a class <code class="docutils literal notranslate"><span class="pre">C</span></code> is <code class="docutils literal notranslate"><span class="pre">?s</span> <span class="pre">a</span> <span class="pre">&lt;C&gt;</span></code>, a
+property <code class="docutils literal notranslate"><span class="pre">p</span></code> is <code class="docutils literal notranslate"><span class="pre">?s</span> <span class="pre">&lt;p&gt;</span> <span class="pre">?o</span></code>, each column a fresh variable.  A join of
+atoms is the conjunctive query</p>
+<div class="math notranslate nohighlight">
+\[q(\bar x) \leftarrow R_1(\bar y_1) \wedge \dots \wedge R_n(\bar y_n),
+\qquad R_i = \{(s, o) : \texttt{?s &lt;}p_i\texttt{&gt; ?o}\},\]</div>
+<p>and SPARQL evaluates it, the endpoint joining on the shared variables.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 28.0%" />
+<col style="width: 72.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Relational algebra</p></th>
+<th class="head"><p>SPARQL</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>live relation (leaf)</p></td>
+<td><p>one triple pattern, the predicate being an IRI; a column is a variable.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">NaturalJoin</span></code></p></td>
+<td><p>the shared columns are the same variable, only if each is an IRI on
+both sides: a subject, or the value of a property declared
+<code class="docutils literal notranslate"><span class="pre">owl:ObjectProperty</span></code> (<code class="docutils literal notranslate"><span class="pre">LiveRelation.iri_values</span></code>).  Else (a join on
+a column that may hold a literal, by position, a cross product, an
+aggregation) <code class="docutils literal notranslate"><span class="pre">NotPushed</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Selection</span></code> <code class="docutils literal notranslate"><span class="pre">col</span> <span class="pre">==</span> <span class="pre">const</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">VALUES</span> <span class="pre">?v</span> <span class="pre">{</span> <span class="pre">...</span> <span class="pre">}</span></code>: an IRI; a text as an
+<code class="docutils literal notranslate"><span class="pre">xsd:string</span></code> and a literal of each of <code class="docutils literal notranslate"><span class="pre">text_languages</span></code>.  The
+endpoint finds them by index.  Another constant (a number, a
+<code class="docutils literal notranslate"><span class="pre">urn:</span></code> address, a text with a line break) is not in <code class="docutils literal notranslate"><span class="pre">VALUES</span></code>: a
+filter of the rows, made here.  A text in a negation is
+<code class="docutils literal notranslate"><span class="pre">NotPushed</span></code>: it is compared by value there.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">col</span> <span class="pre">&lt;</span> <span class="pre">&lt;=</span> <span class="pre">&gt;</span> <span class="pre">&gt;=</span> <span class="pre">!=</span> <span class="pre">==</span></code> a constant</p></td>
+<td><p>an integer: <code class="docutils literal notranslate"><span class="pre">FILTER</span></code> of <code class="docutils literal notranslate"><span class="pre">xsd:integer</span></code> literals; a text, <code class="docutils literal notranslate"><span class="pre">=</span></code> and
+<code class="docutils literal notranslate"><span class="pre">!=</span></code> only (endpoints order texts differently).  Others pass.
+Python re-checks all of them.  An IRI against a number is
+<code class="docutils literal notranslate"><span class="pre">NotPushed</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">str_contains</span></code>, <code class="docutils literal notranslate"><span class="pre">strstarts</span></code>, <code class="docutils literal notranslate"><span class="pre">strends</span></code>, <code class="docutils literal notranslate"><span class="pre">regex</span></code>,
+<code class="docutils literal notranslate"><span class="pre">strlen(col)</span> <span class="pre">&gt;</span> <span class="pre">n</span></code> or <code class="docutils literal notranslate"><span class="pre">&gt;=</span></code>, <code class="docutils literal notranslate"><span class="pre">lcase</span></code> / <code class="docutils literal notranslate"><span class="pre">ucase</span></code> (inside a
+comparison or a predicate)</p></td>
+<td><p>a pre-filter on <code class="docutils literal notranslate"><span class="pre">STR(?v)</span></code>, e.g. <code class="docutils literal notranslate"><span class="pre">CONTAINS(STR(?v),</span> <span class="pre">&quot;gyr&quot;)</span></code>,
+guarded by <code class="docutils literal notranslate"><span class="pre">datatype</span></code> for a column that may hold a literal.
+<code class="docutils literal notranslate"><span class="pre">regex</span></code> only for characters, flat classes, groups, <code class="docutils literal notranslate"><span class="pre">|</span></code>,
+repetitions and <code class="docutils literal notranslate"><span class="pre">^</span></code> (no <code class="docutils literal notranslate"><span class="pre">.</span></code>, <code class="docutils literal notranslate"><span class="pre">$</span></code>, flags, <code class="docutils literal notranslate"><span class="pre">(?</span></code>).  <code class="docutils literal notranslate"><span class="pre">lcase</span></code> and
+<code class="docutils literal notranslate"><span class="pre">ucase</span></code> only if in <code class="docutils literal notranslate"><span class="pre">loose_text_functions</span></code>.  <code class="docutils literal notranslate"><span class="pre">strlen</span></code> only <code class="docutils literal notranslate"><span class="pre">&gt;</span></code>
+and <code class="docutils literal notranslate"><span class="pre">&gt;=</span></code>, as an endpoint’s length is never less than Python’s.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">col1</span> <span class="pre">&lt;</span> <span class="pre">col2</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">FILTER</span></code> for two <code class="docutils literal notranslate"><span class="pre">xsd:integer</span></code> (other datatypes pass).</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Difference</span></code> (a negated atom)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">MINUS</span> <span class="pre">{</span> <span class="pre">...</span> <span class="pre">}</span></code> of the join of the body with the atom, or of the atom
+alone if each shared column is an IRI on both sides; not if the
+negation has a condition made only here.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">GroupByAggregation</span></code> <code class="docutils literal notranslate"><span class="pre">count</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">GROUP</span> <span class="pre">BY</span> <span class="pre">(STR(?g)</span> <span class="pre">AS</span> <span class="pre">?g0)</span></code> with <code class="docutils literal notranslate"><span class="pre">COUNT(DISTINCT</span> <span class="pre">STR(?v))</span></code>, if every
+filter of the body is a <code class="docutils literal notranslate"><span class="pre">VALUES</span></code> constant.  Another aggregation
+or an aggregation joined with something: <code class="docutils literal notranslate"><span class="pre">NotPushed</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p>a recursive pair of rules over a live property of IRIs
+(<a class="reference internal" href="#pushdown-closure"><span class="std std-ref">closure</span></a>)</p></td>
+<td><p>one triple pattern <code class="docutils literal notranslate"><span class="pre">?s</span> <span class="pre">&lt;p&gt;+</span> <span class="pre">?o</span></code>: the predicate of the pair is a
+live relation carrying <code class="docutils literal notranslate"><span class="pre">path=&quot;+&quot;</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Projection</span></code></p></td>
+<td><p>the variables of <code class="docutils literal notranslate"><span class="pre">SELECT</span> <span class="pre">DISTINCT</span></code>, plus those a filter reads.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Union</span></code>, anything else</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NotPushed</span></code>.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>A <strong>bind join</strong> (<code class="docutils literal notranslate"><span class="pre">_bound_by_others</span></code> in the chase) helps a live atom without constants: if another positive atom of the body
+reads a relation that is not live, with at most <code class="docutils literal notranslate"><span class="pre">[CHASE]</span> <span class="pre">bind_rows</span></code> rows
+(1000), its values for a shared variable become constants of the atom, so
+that the atom is asked in <code class="docutils literal notranslate"><span class="pre">VALUES</span></code> for those only (the fewest are taken,
+if the column can be written, <code class="docutils literal notranslate"><span class="pre">LiveSet.binds</span></code>).  Atoms with constants are
+asked first, so their rows are the values.</p>
+</section>
+<section id="exactness">
+<h2>Exactness<a class="headerlink" href="#exactness" title="Link to this heading">#</a></h2>
+<p>A pre-filter never removes a row that Python keeps.  <code class="docutils literal notranslate"><span class="pre">FILTER</span></code> is wrapped in
+<code class="docutils literal notranslate"><span class="pre">COALESCE(...,</span> <span class="pre">true)</span></code>: a row SPARQL cannot judge (an error, as an ill-typed
+<code class="docutils literal notranslate"><span class="pre">&quot;abc&quot;^^xsd:integer</span></code> compared as an integer) is kept.  The text of a
+literal is its value only for <code class="docutils literal notranslate"><span class="pre">xsd:string</span></code>, <code class="docutils literal notranslate"><span class="pre">rdf:langString</span></code> and
+<code class="docutils literal notranslate"><span class="pre">rdf:dirLangString</span></code>; others pass.  Then <code class="docutils literal notranslate"><span class="pre">fetch_pattern</span></code> applies every
+filter again to the rows, as Python does, and compares typed values.
+<code class="docutils literal notranslate"><span class="pre">VALUES</span></code> gives only a superset of the matching terms (the literals of the
+text); the rows are the same after the local check.</p>
+<p><code class="docutils literal notranslate"><span class="pre">SELECT</span> <span class="pre">DISTINCT</span></code> and the join on terms are exact only where terms are
+the values, i.e. for IRIs.  A literal could equal an IRI of its text, or
+another literal, by value; so a join is pushed only on subjects and on the
+values of properties declared <code class="docutils literal notranslate"><span class="pre">owl:ObjectProperty</span></code>, which are IRIs by
+the ontology.  An aggregation counts by the text of terms
+(<code class="docutils literal notranslate"><span class="pre">COUNT(DISTINCT</span> <span class="pre">STR(?v))</span></code>), which equals counting the values for IRIs and
+texts; a flag <code class="docutils literal notranslate"><span class="pre">?odd</span></code> (<code class="docutils literal notranslate"><span class="pre">MAX(IF(!(isIRI(..)</span> <span class="pre">||</span> <span class="pre">isLiteral(..)</span> <span class="pre">&amp;&amp;</span>
+<span class="pre">datatype(..)</span> <span class="pre">IN</span> <span class="pre">(..)),</span> <span class="pre">1,</span> <span class="pre">0))</span></code>) is true of a term that is neither an IRI nor
+a literal of datatype <code class="docutils literal notranslate"><span class="pre">xsd:string</span></code>, <code class="docutils literal notranslate"><span class="pre">rdf:langString</span></code> or
+<code class="docutils literal notranslate"><span class="pre">rdf:dirLangString</span></code> (a blank node, a triple term), and then
+the rows are asked and counted here.</p>
+<p>The declaration is checked against the answer: a variable declared an IRI
+(<code class="docutils literal notranslate"><span class="pre">owl:ObjectProperty</span></code>, a template’s <code class="docutils literal notranslate"><span class="pre">iris</span></code>) that the endpoint answers
+with a literal gives a warning, and the join is evaluated here, atom by atom.</p>
+</section>
+<section id="transitive-closures">
+<span id="pushdown-closure"></span><h2>Transitive closures<a class="headerlink" href="#transitive-closures" title="Link to this heading">#</a></h2>
+<p>The pair of rules <code class="docutils literal notranslate"><span class="pre">T(x,</span> <span class="pre">y)</span> <span class="pre">:-</span> <span class="pre">p(x,</span> <span class="pre">y)</span></code> and <code class="docutils literal notranslate"><span class="pre">T(x,</span> <span class="pre">z)</span> <span class="pre">:-</span> <span class="pre">p(x,</span> <span class="pre">y),</span> <span class="pre">T(y,</span> <span class="pre">z)</span></code>
+(or, left-linear, <code class="docutils literal notranslate"><span class="pre">T(x,</span> <span class="pre">z)</span> <span class="pre">:-</span> <span class="pre">T(x,</span> <span class="pre">y),</span> <span class="pre">p(y,</span> <span class="pre">z)</span></code>), where <code class="docutils literal notranslate"><span class="pre">p</span></code> is a live
+property declared <code class="docutils literal notranslate"><span class="pre">owl:ObjectProperty</span></code> and <code class="docutils literal notranslate"><span class="pre">T</span></code> has no other rule, is
+recognised before the query is rewritten by magic sets and solved
+(<code class="docutils literal notranslate"><span class="pre">nl_core/datalog/transitive_closure.py</span></code>, <code class="docutils literal notranslate"><span class="pre">TransitiveClosureRules</span></code>, a
+<code class="docutils literal notranslate"><span class="pre">PatternWalker</span></code> over the rules of a predicate).  In the scope of the query
+<code class="docutils literal notranslate"><span class="pre">T</span></code> is then a live relation of the same endpoint with <code class="docutils literal notranslate"><span class="pre">path=&quot;+&quot;</span></code>
+(<code class="docutils literal notranslate"><span class="pre">LiveSet.closure</span></code>); the rules are not evaluated.  The leaf stays a live
+relation, so <code class="docutils literal notranslate"><span class="pre">PushToSources</span></code> is unchanged: <code class="docutils literal notranslate"><span class="pre">SparqlPattern</span></code> writes it
+<code class="docutils literal notranslate"><span class="pre">?s</span> <span class="pre">&lt;p&gt;+</span> <span class="pre">?o</span></code>, and an atom alone (<code class="docutils literal notranslate"><span class="pre">LiveSet.rows</span></code>) asks the same with its
+constants in <code class="docutils literal notranslate"><span class="pre">VALUES</span></code>.  <code class="docutils literal notranslate"><span class="pre">wd:Q11081</span> <span class="pre">wdt:P279+</span> <span class="pre">?c</span></code> is one request, where
+the rules read the relation whole (5 M triples) or round by round.</p>
+<p><em>Exactness.</em>  A SPARQL <code class="docutils literal notranslate"><span class="pre">p+</span></code> path matches the pairs of nodes joined by one
+step or more, as a set: the least fixpoint of the two rules, cycles
+included (<code class="docutils literal notranslate"><span class="pre">a</span></code> is its own ancestor on a cycle, here and there).  <code class="docutils literal notranslate"><span class="pre">+</span></code> is
+used, never <code class="docutils literal notranslate"><span class="pre">*</span></code>, whose zero-length paths match terms the rules do not
+derive.  The columns are IRIs, the property being declared
+<code class="docutils literal notranslate"><span class="pre">owl:ObjectProperty</span></code>; a property of literals is not rewritten, nor is a
+predicate with a third rule or a second rule of another shape.</p>
+<p><em>Refusal.</em>  Unbound at both ends, a closure is the whole of it: Wikidata
+answers <code class="docutils literal notranslate"><span class="pre">P31/P279*</span></code> unanchored in about 51 s, near its limit of 60 s.  It
+is asked only if one of its ends is <em>bound</em>.  A variable is bound if it is
+a <code class="docutils literal notranslate"><span class="pre">VALUES</span></code> variable (a constant of an atom), is equal to a constant
+(<code class="docutils literal notranslate"><span class="pre">x</span> <span class="pre">==</span> <span class="pre">&quot;...&quot;</span></code> binds), or is an end of a triple whose other end is bound:
+the binding is propagated along the triples of the pattern, closures
+included, from the constants, to a fixpoint.  So <code class="docutils literal notranslate"><span class="pre">tc(&quot;a&quot;,</span> <span class="pre">y),</span> <span class="pre">tc(y,</span> <span class="pre">z)</span></code> is
+one request, while <code class="docutils literal notranslate"><span class="pre">tc(x,</span> <span class="pre">y),</span> <span class="pre">tc(y,</span> <span class="pre">z)</span></code>, or <code class="docutils literal notranslate"><span class="pre">label(s,</span> <span class="pre">l),</span> <span class="pre">tc(s,</span> <span class="pre">d)</span></code>,
+where no variable is tied to a constant, is not: the closure is then
+<code class="docutils literal notranslate"><span class="pre">NotPushed</span></code>, asked alone, and raises an error that says to bind a column
+to a constant (set <code class="docutils literal notranslate"><span class="pre">path_unbound:</span> <span class="pre">allow</span></code> to ask it anyway).  A predicate
+negated in a rule of the program, or in the query, is not rewritten: its
+own rules are evaluated, as without the closure.  <code class="docutils literal notranslate"><span class="pre">paths:</span> <span class="pre">false</span></code> leaves
+all the rules alone.  <code class="docutils literal notranslate"><span class="pre">show_rewritten</span></code> shows the predicate of a closure as
+a constant, the relation it is made of.</p>
+</section>
+<section id="worked-examples">
+<h2>Worked examples<a class="headerlink" href="#worked-examples" title="Link to this heading">#</a></h2>
+<p>On Ubergraph (IRIs abbreviated; the query sends them whole),
+:code:`` <cite>rdf-schema:label`(t, “temporal lobe”) &amp; BFO_0000050(c, t) &amp; `rdf-schema:label`(c, part) `</cite>
+(the parts of the temporal lobe with their labels) is one query, with
+the constant in <code class="docutils literal notranslate"><span class="pre">VALUES</span></code> for the index, and <code class="docutils literal notranslate"><span class="pre">t</span></code> and <code class="docutils literal notranslate"><span class="pre">c</span></code> joined as IRIs
+(they are subjects):</p>
+<div class="highlight-sparql notranslate"><div class="highlight"><pre><span></span><span class="k">SELECT</span> <span class="k">DISTINCT</span> <span class="nv">?v1</span> <span class="nv">?v6</span> <span class="nv">?v4</span> <span class="k">WHERE</span> <span class="p">{</span>
+  <span class="k">VALUES</span> <span class="nv">?v4</span> <span class="p">{</span> <span class="s">"temporal lobe"</span> <span class="s">"temporal lobe"</span><span class="o">^^</span><span class="nn">xsd</span><span class="p">:</span><span class="nt">string</span> <span class="s">"temporal lobe"</span><span class="o">@</span><span class="nf">en</span> <span class="p">}</span>
+  <span class="nv">?v1</span> <span class="nn">obo</span><span class="p">:</span><span class="nt">BFO_0000050</span> <span class="nv">?v2</span> <span class="p">.</span>
+  <span class="nv">?v2</span> <span class="nn">rdfs</span><span class="p">:</span><span class="nt">label</span> <span class="nv">?v4</span> <span class="p">.</span>
+  <span class="nv">?v1</span> <span class="nn">rdfs</span><span class="p">:</span><span class="nt">label</span> <span class="nv">?v6</span> <span class="p">.</span>
+  <span class="k">FILTER</span><span class="p">(</span><span class="nf">COALESCE</span><span class="p">(</span><span class="o">!</span><span class="p">(</span><span class="nf">datatype</span><span class="p">(</span><span class="nv">?v4</span><span class="p">)</span> <span class="o">=</span> <span class="nn">xsd</span><span class="p">:</span><span class="nt">string</span><span class="p">)</span> <span class="o">||</span> <span class="nv">?v4</span> <span class="o">=</span> <span class="s">"temporal lobe"</span><span class="p">,</span> <span class="kc">true</span><span class="p">))</span>
+<span class="p">}</span> <span class="k">LIMIT</span> <span class="mi">100001</span>
+</pre></div>
+</div>
+<p>(<code class="docutils literal notranslate"><span class="pre">?v2</span></code> is <code class="docutils literal notranslate"><span class="pre">t</span></code>, <code class="docutils literal notranslate"><span class="pre">?v1</span></code> is <code class="docutils literal notranslate"><span class="pre">c</span></code>, <code class="docutils literal notranslate"><span class="pre">?v6</span></code> is <code class="docutils literal notranslate"><span class="pre">part</span></code>.)
+<code class="docutils literal notranslate"><span class="pre">LIMIT</span></code> is <code class="docutils literal notranslate"><span class="pre">max_rows</span> <span class="pre">+</span> <span class="pre">1</span></code>: one row over is an error that asks for a
+constant, never a truncated answer.  The <code class="docutils literal notranslate"><span class="pre">FILTER</span></code> is the pre-filter of the
+selection; Python checks it again.</p>
+<p>A count of the same kind, <code class="docutils literal notranslate"><span class="pre">ans(t,</span> <span class="pre">count(c))</span> <span class="pre">:-</span> <span class="pre">BFO_0000050(c,</span> <span class="pre">t)</span> <span class="pre">&amp;</span>
+<span class="pre">`rdf-schema:label`(t,</span> <span class="pre">&quot;temporal</span> <span class="pre">lobe&quot;)</span></code>, groups on the endpoint (the
+<code class="docutils literal notranslate"><span class="pre">?odd</span></code> flag shortened here):</p>
+<div class="highlight-sparql notranslate"><div class="highlight"><pre><span></span><span class="k">SELECT</span> <span class="nv">?g0</span> <span class="p">(</span><span class="nf">COUNT</span><span class="p">(</span><span class="k">DISTINCT</span> <span class="nf">STR</span><span class="p">(</span><span class="nv">?v1</span><span class="p">))</span> <span class="k">AS</span> <span class="nv">?c0</span><span class="p">)</span> <span class="p">(</span><span class="nf">MAX</span><span class="p">(</span><span class="nf">IF</span><span class="p">(</span><span class="o">&lt;</span><span class="err">odd</span> <span class="err">of</span> <span class="nv">?v1</span><span class="p">,</span> <span class="nv">?v2</span><span class="o">&gt;</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span> <span class="k">AS</span> <span class="nv">?odd</span><span class="p">)</span> <span class="k">WHERE</span> <span class="p">{</span>
+  <span class="k">VALUES</span> <span class="nv">?v4</span> <span class="p">{</span> <span class="s">"temporal lobe"</span> <span class="s">"temporal lobe"</span><span class="o">^^</span><span class="nn">xsd</span><span class="p">:</span><span class="nt">string</span> <span class="s">"temporal lobe"</span><span class="o">@</span><span class="nf">en</span> <span class="p">}</span>
+  <span class="nv">?v1</span> <span class="nn">obo</span><span class="p">:</span><span class="nt">BFO_0000050</span> <span class="nv">?v2</span> <span class="p">.</span>
+  <span class="nv">?v2</span> <span class="nn">rdfs</span><span class="p">:</span><span class="nt">label</span> <span class="nv">?v4</span> <span class="p">.</span>
+<span class="p">}</span> <span class="k">GROUP BY</span> <span class="p">(</span><span class="nf">STR</span><span class="p">(</span><span class="nv">?v2</span><span class="p">)</span> <span class="k">AS</span> <span class="nv">?g0</span><span class="p">)</span> <span class="k">LIMIT</span> <span class="mi">100001</span>
+</pre></div>
+</div>
+<p>(On Bgee, counting the genes of each anatomical class named by its label has
+this shape.)  A negated atom <code class="docutils literal notranslate"><span class="pre">~UBERON_2(c)</span></code> in a body adds
+<code class="docutils literal notranslate"><span class="pre">MINUS</span> <span class="pre">{</span> <span class="pre">&lt;the</span> <span class="pre">triples</span> <span class="pre">of</span> <span class="pre">the</span> <span class="pre">body&gt;</span> <span class="pre">?v1</span> <span class="pre">a</span> <span class="pre">obo:UBERON_2</span> <span class="pre">.</span> <span class="pre">}</span></code>.</p>
+</section>
+<section id="templates">
+<span id="pushdown-templates"></span><h2>Templates<a class="headerlink" href="#templates" title="Link to this heading">#</a></h2>
+<p>A relation an <code class="docutils literal notranslate"><span class="pre">ontologies</span></code> entry defines with <code class="docutils literal notranslate"><span class="pre">templates</span></code> (see
+<a class="reference internal" href="engine_configuration.html#ontologies-from-an-endpoint"><span class="std std-ref">Ontologies from a SPARQL endpoint</span></a>) is the set</p>
+<div class="math notranslate nohighlight">
+\[R = \{(\bar v) : \mathit{pattern}(\bar v)\}\]</div>
+<p>of the solutions of its graph pattern, one column for each variable <code class="docutils literal notranslate"><span class="pre">?v0</span></code>,
+<code class="docutils literal notranslate"><span class="pre">?v1</span></code>…  Asked with constants <span class="math notranslate nohighlight">\(c_i\)</span> for some columns, it is
+<span class="math notranslate nohighlight">\(\sigma_{\bar v_i = c_i}(R)\)</span> computed at the endpoint, the constants in
+<code class="docutils literal notranslate"><span class="pre">VALUES</span></code>: a <code class="docutils literal notranslate"><span class="pre">VALUES</span></code> joined to a pattern keeps the solutions whose variable
+is one of its terms, which is that selection (a text is its literals of
+<code class="docutils literal notranslate"><span class="pre">text_languages</span></code> and the rows are compared by value again, as for any live
+relation).  The pattern is a group <code class="docutils literal notranslate"><span class="pre">{</span> <span class="pre">pattern</span> <span class="pre">}</span></code> of the <code class="docutils literal notranslate"><span class="pre">SELECT</span></code>, with its other
+variables renamed for each atom (<code class="docutils literal notranslate"><span class="pre">?t3_o</span></code>), so that two atoms of one template
+do not share them and its triples cannot capture a variable of another atom;
+its columns are joined with the others as those of a triple are, by a shared
+variable.  A column is an IRI only if the template says so (<code class="docutils literal notranslate"><span class="pre">iris</span></code>): a join
+on a column that may hold a literal is not pushed.  A template is never a
+property: no closure <code class="docutils literal notranslate"><span class="pre">p+</span></code> is made of it, <code class="docutils literal notranslate"><span class="pre">batch_iris</span></code> does not batch it,
+and in a negation it is <code class="docutils literal notranslate"><span class="pre">NotPushed</span></code>.  A template alone is asked by
+<code class="docutils literal notranslate"><span class="pre">LiveSet.rows</span></code> with its constants in <code class="docutils literal notranslate"><span class="pre">VALUES</span></code>.</p>
+<p>A template with <code class="docutils literal notranslate"><span class="pre">required</span></code> columns (a <code class="docutils literal notranslate"><span class="pre">SERVICE</span></code> that searches a text) is
+asked only with each one in <code class="docutils literal notranslate"><span class="pre">VALUES</span></code>, a constant of an atom, which precedes
+its group in the query; the other triples follow.  A required column that is
+unbound is <code class="docutils literal notranslate"><span class="pre">NotPushed</span></code>: the atom is asked alone, which raises the error that
+says to bind a column to a constant.  The pre-filter of the text (<code class="docutils literal notranslate"><span class="pre">FILTER</span></code>
+of <code class="xref py py-class docutils literal notranslate"><span class="pre">Pattern</span></code>) is not written for
+such a column, Wikidata’s <code class="docutils literal notranslate"><span class="pre">mwapi</span></code> service failing on it, and the rows are
+filtered here, as always.  The variables of a template with its required
+columns bound count as bound for a closure (<code class="docutils literal notranslate"><span class="pre">tc(e,</span> <span class="pre">c)</span></code> after
+<code class="docutils literal notranslate"><span class="pre">wikidata_search('hippocampus',</span> <span class="pre">e)</span></code> is one request).</p>
+<p>Required inputs are meant for constants: each constant of a required column
+is a search of the endpoint’s service (and a text is three literals of
+<code class="docutils literal notranslate"><span class="pre">VALUES</span></code>).  A column bound to more than one constant in a join is
+<code class="docutils literal notranslate"><span class="pre">NotPushed</span></code>, and one bound by the chase to more than <code class="docutils literal notranslate"><span class="pre">max_template_inputs</span></code>
+values (the bind join of <code class="docutils literal notranslate"><span class="pre">bind_rows</span></code>), or by an atom alone to as many
+constants, is refused.  A template must also be written as it is sent: a
+graph pattern of balanced braces, the columns <code class="docutils literal notranslate"><span class="pre">?v0</span></code>, <code class="docutils literal notranslate"><span class="pre">?v1</span></code>… written
+plainly (no <code class="docutils literal notranslate"><span class="pre">?v01</span></code>), its <code class="docutils literal notranslate"><span class="pre">$x</span></code> variables read as <code class="docutils literal notranslate"><span class="pre">?x</span></code>.  An aggregation
+whose pattern has a template and a text filter on one of its required
+columns is <code class="docutils literal notranslate"><span class="pre">NotPushed</span></code> (the filter is not written for it, and an aggregate
+cannot be filtered again here): it is evaluated here.</p>
+<div class="highlight-sparql notranslate"><div class="highlight"><pre><span></span><span class="k">SELECT</span> <span class="k">DISTINCT</span> <span class="nv">?v2</span> <span class="nv">?v5</span> <span class="k">WHERE</span> <span class="p">{</span>
+  <span class="k">VALUES</span> <span class="nv">?v1</span> <span class="p">{</span> <span class="s">"hippocampus"</span><span class="o">^^</span><span class="nn">xsd</span><span class="p">:</span><span class="nt">string</span> <span class="s">"hippocampus"</span><span class="o">@</span><span class="nf">en</span> <span class="p">}</span>
+  <span class="p">{</span> <span class="k">SERVICE</span> <span class="nn">wikibase</span><span class="p">:</span><span class="nt">mwapi</span> <span class="p">{</span> <span class="nn">bd</span><span class="p">:</span><span class="nt">serviceParam</span> <span class="nn">wikibase</span><span class="p">:</span><span class="nt">endpoint</span> <span class="s">"www.wikidata.org"</span> <span class="p">;</span>
+      <span class="nn">wikibase</span><span class="p">:</span><span class="nt">api</span> <span class="s">"EntitySearch"</span> <span class="p">;</span> <span class="nn">mwapi</span><span class="p">:</span><span class="nt">search</span> <span class="nv">?v1</span> <span class="p">;</span> <span class="nn">mwapi</span><span class="p">:</span><span class="nt">language</span> <span class="s">"en"</span> <span class="p">.</span>
+      <span class="nv">?v2</span> <span class="nn">wikibase</span><span class="p">:</span><span class="nt">apiOutputItem</span> <span class="nn">mwapi</span><span class="p">:</span><span class="nt">item</span> <span class="p">.</span> <span class="p">}</span> <span class="p">}</span>
+  <span class="nv">?v2</span> <span class="nl">&lt;http://www.wikidata.org/prop/direct/P31&gt;</span> <span class="nv">?v5</span> <span class="p">.</span>
+<span class="p">}</span> <span class="k">LIMIT</span> <span class="mi">100001</span>
+</pre></div>
+</div>
+<p>(<code class="docutils literal notranslate"><span class="pre">wikidata_search('hippocampus',</span> <span class="pre">e),</span> <span class="pre">P31(e,</span> <span class="pre">c)</span></code> on Wikidata.)</p>
+</section>
+<section id="configuration">
+<h2>Configuration<a class="headerlink" href="#configuration" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">paths</span></code> and <code class="docutils literal notranslate"><span class="pre">path_unbound</span></code> (<a class="reference internal" href="#pushdown-closure"><span class="std std-ref">Transitive closures</span></a>), <code class="docutils literal notranslate"><span class="pre">templates</span></code>
+(<a class="reference internal" href="#pushdown-templates"><span class="std std-ref">Templates</span></a>),
+<code class="docutils literal notranslate"><span class="pre">text_languages</span></code>, <code class="docutils literal notranslate"><span class="pre">loose_text_functions</span></code>, <code class="docutils literal notranslate"><span class="pre">live_builtins</span></code> (the text
+functions a live load adds to the engine), <code class="docutils literal notranslate"><span class="pre">max_rows</span></code>, <code class="docutils literal notranslate"><span class="pre">max_template_inputs</span></code>, <code class="docutils literal notranslate"><span class="pre">batch_iris</span></code>,
+<code class="docutils literal notranslate"><span class="pre">timeout</span></code>, <code class="docutils literal notranslate"><span class="pre">graphs</span></code> (the <code class="docutils literal notranslate"><span class="pre">FROM</span></code> of every pushed <code class="docutils literal notranslate"><span class="pre">SELECT</span></code>),
+<code class="docutils literal notranslate"><span class="pre">log_level</span></code> and <code class="docutils literal notranslate"><span class="pre">log_characters</span></code> of the <code class="docutils literal notranslate"><span class="pre">ontologies</span></code> entry,
+or of <code class="docutils literal notranslate"><span class="pre">sparql_endpoint.yaml</span></code>, are described, with their defaults, in
+<a class="reference internal" href="engine_configuration.html#ontologies-from-an-endpoint"><span class="std std-ref">Ontologies from a SPARQL endpoint</span></a>; <code class="docutils literal notranslate"><span class="pre">[CHASE]</span> <span class="pre">bind_rows</span></code> is a setting of the
+chase.  <code class="docutils literal notranslate"><span class="pre">log_level</span></code> shows each query asked and each refusal, in the REPL
+too.</p>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="inclusion_exclusion.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Inclusion–exclusion with an incomplete containment test</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="similarity_calibration.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Calibrating the similarity gate of <code class="docutils literal notranslate"><span class="pre">similar_study</span></code></p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
+ 
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2017–2026, Demian Wassermann and the NeuroLang contributors.
+      <br/>
+    
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.1.
+  </p>
+</div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+<div class="container neurolang-timestamp">
+    <p style="margin-top: -10px;">on </p>
+</div>
+  </body>
+</html>
