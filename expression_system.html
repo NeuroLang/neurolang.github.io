@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="./" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>The Expression System and its Walkers &#8212; NeuroLang 0.1a26.dev88+g93f53a06c documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=d75fae25" />
+    <link rel="stylesheet" type="text/css" href="_static/sg_gallery.css?v=c83e6b79" />
+    <link rel="stylesheet" type="text/css" href="_static/sg_gallery-binder.css?v=f4aeca0c" />
+    <link rel="stylesheet" type="text/css" href="_static/sg_gallery-dataframe.css?v=2082cf3c" />
+    <link rel="stylesheet" type="text/css" href="_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="_static/neurolang.css?v=2f92f2b1" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
+
+    <script src="_static/documentation_options.js?v=c08bb05e"></script>
+    <script src="_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="_static/sg-tags.js?v=d80f6fa4"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'expression_system';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="icon" href="_static/favicon.svg"/>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Lifted probabilistic inference" href="probabilistic_lifting.html" />
+    <link rel="prev" title="Architecture" href="architecture.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.1a26" />
+  
+    
+    <script src="_static/searchtools.js"></script>
+    <script src="_static/language_data.js"></script>
+    <script src="searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="_static/neurolang-lockup.svg" class="logo__image only-light" alt="NeuroLang"/>
+    <img src="_static/neurolang-lockup-dark.svg" class="logo__image only-dark pst-js-only" alt="NeuroLang"/>
+  
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="users.html">
+    Using NeuroLang
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="developers.html">
+    Developing NeuroLang
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="api.html">
+    API Reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="changelog.html">
+    Changelog
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/NeuroLang/NeuroLang" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+    </div>
+  
+
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="users.html">
+    Using NeuroLang
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="developers.html">
+    Developing NeuroLang
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="api.html">
+    API Reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="changelog.html">
+    Changelog
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/NeuroLang/NeuroLang" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="Section Navigation">
+  <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
+  <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="contributing.html">Contributing to NeuroLang</a></li>
+<li class="toctree-l1"><a class="reference internal" href="architecture.html">Architecture</a></li>
+<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">The Expression System and its Walkers</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Internals</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="probabilistic_lifting.html">Lifted probabilistic inference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="inclusion_exclusion.html">Inclusion–exclusion with an incomplete containment test</a></li>
+<li class="toctree-l1"><a class="reference internal" href="sparql_pushdown.html">Live SPARQL: how a rule body becomes a query</a></li>
+<li class="toctree-l1"><a class="reference internal" href="similarity_calibration.html">Calibrating the similarity gate of <code class="docutils literal notranslate"><span class="pre">similar_study</span></code></a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Operating</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="repl_server.html">Serving the REPL</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Project</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="benchmarks.html">Benchmarks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="authors.html">People</a></li>
+
+</ul>
+</div>
+</nav></div>
+        <div class="sidebar-primary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#expressions">Expressions</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#patterns">Patterns</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#walkers">Walkers</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#writing-one">Writing one</a></li>
+</ul>
+  </nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="developers.html" class="nav-link">Developing NeuroLang</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">The Expression System and its Walkers</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="the-expression-system-and-its-walkers">
+<span id="expression-system"></span><h1>The Expression System and its Walkers<a class="headerlink" href="#the-expression-system-and-its-walkers" title="Link to this heading">#</a></h1>
+<p>Everything NeuroLang computes with, from a rule parsed from text to a
+relational algebra plan, is an expression, and everything it does to
+expressions, a rewrite, a check or an evaluation, is a walker. This page says
+what to know before writing either, in the order in which they meet: the
+expressions, the patterns that select them and the walkers that rewrite them.
+The classes are in <code class="file docutils literal notranslate"><span class="pre">packages/nl_expr/nl_expr</span></code>, the first package of
+<a class="reference internal" href="architecture.html"><span class="doc">Architecture</span></a>.</p>
+<nav class="contents local" id="on-this-page">
+<p class="topic-title">On this page</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="#expressions" id="id1">Expressions</a></p></li>
+<li><p><a class="reference internal" href="#patterns" id="id2">Patterns</a></p></li>
+<li><p><a class="reference internal" href="#walkers" id="id3">Walkers</a></p></li>
+<li><p><a class="reference internal" href="#writing-one" id="id4">Writing one</a></p></li>
+</ul>
+</nav>
+<section id="expressions">
+<h2><a class="toc-backref" href="#id1" role="doc-backlink">Expressions</a><a class="headerlink" href="#expressions" title="Link to this heading">#</a></h2>
+<p>An expression is a tree that is never changed once built, and a rewrite builds
+a new one. Its classes are <code class="docutils literal notranslate"><span class="pre">Symbol</span></code> for a name,
+<code class="docutils literal notranslate"><span class="pre">Constant</span></code> for a Python value,
+<code class="docutils literal notranslate"><span class="pre">FunctionApplication</span></code> for a call such as <code class="docutils literal notranslate"><span class="pre">f(a)</span></code>,
+<code class="docutils literal notranslate"><span class="pre">Lambda</span></code>, <code class="docutils literal notranslate"><span class="pre">Statement</span></code>
+and the others of <code class="file docutils literal notranslate"><span class="pre">nl_expr/expressions.py</span></code>. Each layer adds its own
+subclasses: the connectives and quantifiers of first-order logic in
+<code class="file docutils literal notranslate"><span class="pre">nl_expr/logic</span></code>, rules and facts in <code class="file docutils literal notranslate"><span class="pre">nl_core/datalog</span></code>, the
+operators of relational algebra in <code class="file docutils literal notranslate"><span class="pre">nl_core/relational_algebra</span></code>, and
+<code class="docutils literal notranslate"><span class="pre">PROB</span></code> and the other probabilistic constructs in
+<code class="file docutils literal notranslate"><span class="pre">nl_core/probabilistic</span></code>.</p>
+<p>To rewrite an expression, a walker takes it apart and builds it again.
+<code class="docutils literal notranslate"><span class="pre">expression.unapply()</span></code> returns the arguments it was built from, and
+<code class="docutils literal notranslate"><span class="pre">expression.apply(*args)</span></code> builds the same kind of expression from new ones.
+An expression also has a type, written in brackets as in <code class="docutils literal notranslate"><span class="pre">Constant[int](1)</span></code>
+and unified when expressions combine, in <code class="file docutils literal notranslate"><span class="pre">nl_expr/type_system</span></code>. Hence a
+generic walker needs to know nothing of the class it rebuilds.</p>
+</section>
+<section id="patterns">
+<h2><a class="toc-backref" href="#id2" role="doc-backlink">Patterns</a><a class="headerlink" href="#patterns" title="Link to this heading">#</a></h2>
+<p>To say which expressions a rule is for, a walker uses a pattern, which is an
+expression with holes. A class matches its instances, an instance such as
+<code class="docutils literal notranslate"><span class="pre">Symbol(&quot;a&quot;)</span></code> matches the expressions equal to it, and <code class="docutils literal notranslate"><span class="pre">...</span></code> stands for
+anything, so that <code class="docutils literal notranslate"><span class="pre">Negation(Negation(...))</span></code> matches a double negation. The
+pattern <code class="docutils literal notranslate"><span class="pre">Constant[bool]</span></code> matches the constants whose type is <code class="docutils literal notranslate"><span class="pre">bool</span></code> or
+below, and a tuple of patterns matches a tuple of expressions, as
+<code class="docutils literal notranslate"><span class="pre">pattern_match</span></code>
+details. A guard, a function of the expression that returns a boolean,
+refines a pattern. Hence the shape of an expression is stated in the rule, and
+a guard is for what a shape cannot say.</p>
+</section>
+<section id="walkers">
+<h2><a class="toc-backref" href="#id3" role="doc-backlink">Walkers</a><a class="headerlink" href="#walkers" title="Link to this heading">#</a></h2>
+<p>A walker is a class whose methods are decorated with
+<code class="docutils literal notranslate"><span class="pre">&#64;add_match(pattern,</span> <span class="pre">guard)</span></code>, and <code class="docutils literal notranslate"><span class="pre">walker.walk(expression)</span></code> calls the
+method of the first pattern that matches. The patterns are tried in the order
+they are written, those of the class before those of its base classes, and
+<code class="docutils literal notranslate"><span class="pre">NeuroLangPatternMatchingNoMatch</span></code> is raised when none matches. A method
+returns the result, and walks with <code class="docutils literal notranslate"><span class="pre">self.walk</span></code> what it wants rewritten
+further.</p>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">PatternWalker</span></code></dt><dd><p>visits only what its patterns say, so that nothing is visited unless a rule
+walks it;</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">ExpressionWalker</span></code></dt><dd><p>is a <code class="docutils literal notranslate"><span class="pre">PatternWalker</span></code> with a last rule that walks the arguments of every
+expression no other rule matched, tuple arguments too, rebuilds it with
+<code class="docutils literal notranslate"><span class="pre">apply</span></code> if one changed, and walks the rebuilt expression again until no
+rule changes it, so that a rule that never converges loops forever;</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">IdentityWalker</span></code></dt><dd><p>is a catch-all that returns what it is given, to end a stack of mixins.</p>
+</dd>
+</dl>
+<p>To keep a rewrite small, a rule states only what changes and the walker does
+the rest. <code class="docutils literal notranslate"><span class="pre">ReplaceSymbolWalker</span></code> is the
+example, whose one rule changes a symbol wherever it is in an expression:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">ReplaceSymbolWalker</span><span class="p">(</span><span class="n">ExpressionWalker</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">symbol_replacements</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">symbol_replacements</span> <span class="o">=</span> <span class="n">symbol_replacements</span>
+
+    <span class="nd">@add_match</span><span class="p">(</span><span class="n">Symbol</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">replace_free_variable</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">symbol</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">symbol</span><span class="o">.</span><span class="n">name</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">symbol_replacements</span><span class="p">:</span>
+            <span class="n">replacement</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">symbol_replacements</span><span class="p">[</span><span class="n">symbol</span><span class="o">.</span><span class="n">name</span><span class="p">]</span>
+            <span class="n">replacement_type</span> <span class="o">=</span> <span class="n">unify_types</span><span class="p">(</span><span class="n">symbol</span><span class="o">.</span><span class="n">type</span><span class="p">,</span> <span class="n">replacement</span><span class="o">.</span><span class="n">type</span><span class="p">)</span>
+            <span class="k">return</span> <span class="n">replacement</span><span class="o">.</span><span class="n">cast</span><span class="p">(</span><span class="n">replacement_type</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">symbol</span>
+</pre></div>
+</div>
+<p>To compose steps, each step is a mixin, and the class that uses them lists
+them in front of the walker that visits the nodes. A mixin is a
+<code class="docutils literal notranslate"><span class="pre">PatternWalker</span></code> of one or a few equivalences, such as this one from
+<code class="file docutils literal notranslate"><span class="pre">nl_expr/logic/transformations.py</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">RemoveTrivialOperationsMixin</span><span class="p">(</span><span class="n">PatternWalker</span><span class="p">):</span>
+    <span class="nd">@add_match</span><span class="p">(</span><span class="n">NaryLogicOperator</span><span class="p">,</span> <span class="k">lambda</span> <span class="n">e</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">e</span><span class="o">.</span><span class="n">formulas</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">remove_single</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">expression</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">walk</span><span class="p">(</span><span class="n">expression</span><span class="o">.</span><span class="n">formulas</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+
+    <span class="nd">@add_match</span><span class="p">(</span><span class="n">Negation</span><span class="p">(</span><span class="n">Negation</span><span class="p">(</span><span class="o">...</span><span class="p">)))</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">remove_double_negation</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">expression</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">walk</span><span class="p">(</span><span class="n">expression</span><span class="o">.</span><span class="n">formula</span><span class="o">.</span><span class="n">formula</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The pattern of the second rule, <code class="docutils literal notranslate"><span class="pre">Negation(Negation(...))</span></code>, matches a doubly
+negated expression and binds the hole to what lies under the two negations,
+which the rule returns:</p>
+<img alt="The pattern Negation(Negation(...)) matches a doubly negated expression, binds the hole to the subexpression f(a), and the rule returns that subexpression." class="only-light" src="_images/walker.svg" />
+<img alt="The pattern Negation(Negation(...)) matches a doubly negated expression, binds the hole to the subexpression f(a), and the rule returns that subexpression." class="only-dark" src="_images/walker-dark.svg" />
+<p>and the composition is a class of the same file, which puts the mixin in
+front of the walker that visits the nodes:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">RemoveTrivialOperations</span><span class="p">(</span>
+    <span class="n">RemoveTrivialOperationsMixin</span><span class="p">,</span>
+    <span class="n">RemoveDuplicatedConjunctsDisjunctsMixin</span><span class="p">,</span>
+    <span class="n">LogicExpressionWalker</span><span class="p">,</span>
+<span class="p">):</span>
+    <span class="k">pass</span>
+</pre></div>
+</div>
+<p>Hence a new rewrite begins as a search among the existing mixins, those of the
+logic transformations, of Datalog in
+<code class="file docutils literal notranslate"><span class="pre">nl_core/datalog/expression_processing.py</span></code> and of the probabilistic
+programs in <code class="file docutils literal notranslate"><span class="pre">nl_core/probabilistic/transforms.py</span></code>.</p>
+<p>To walk a plan whose operations use an operand twice, a walker must not visit
+the operand twice, because such a plan is a DAG whose tree is exponentially
+larger. <code class="docutils literal notranslate"><span class="pre">WalkExpressionsOnceMixin</span></code> keeps the result of walking an
+expression, keyed by the identity of the object, for the duration of a walk,
+and is only for walkers whose result does not change during a walk.
+<code class="docutils literal notranslate"><span class="pre">WalkSharedExpressionsOnceMixin</span></code> keeps only the results of the expressions
+that are the argument of several others. Hence a walk takes the time of the
+distinct expressions, not of the tree. <code class="docutils literal notranslate"><span class="pre">EntryPointPatternWalker</span></code> is the
+other mixin to know: it forces every walk to begin with one pattern, declared
+with <code class="docutils literal notranslate"><span class="pre">add_entry_point_match</span></code>, to check a program against a grammar, and the
+class raises without one.</p>
+</section>
+<section id="writing-one">
+<h2><a class="toc-backref" href="#id4" role="doc-backlink">Writing one</a><a class="headerlink" href="#writing-one" title="Link to this heading">#</a></h2>
+<p>A new walker follows the <em>Code Rules</em> of <a class="reference internal" href="contributing.html"><span class="doc">Contributing to NeuroLang</span></a>, which say how
+small its patterns are and which mixins it reuses.</p>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="architecture.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Architecture</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="probabilistic_lifting.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Lifted probabilistic inference</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
+ 
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2017–2026, Demian Wassermann and the NeuroLang contributors.
+      <br/>
+    
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.1.
+  </p>
+</div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+<div class="container neurolang-timestamp">
+    <p style="margin-top: -10px;">on </p>
+</div>
+  </body>
+</html>
